@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elena Vance — Product & UI/UX Designer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle grid and glassmorphism utilities */
+    .bg-grid-pattern {
+      background-size: 40px 40px;
+      background-image: linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+    .glass-nav {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    /* Hide scrollbar for clean modal scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#09090b] dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-300">
+
+  <!-- Interactive Cursor Spotlight (Dark Mode Accent) -->
+  <div id="cursor-spotlight" class="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300 opacity-0 dark:opacity-100" style="background: radial-gradient(600px circle at 50% 50%, rgba(99, 102, 241, 0.09), transparent 80%);"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xl border border-slate-700/50 dark:border-slate-200 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 dark:text-emerald-600">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    </span>
+    <span id="toast-message" class="text-sm font-medium">Copied to clipboard!</span>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full glass-nav bg-white/75 dark:bg-[#09090b]/75 border-b border-slate-200/70 dark:border-white/[0.07]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-display font-bold text-lg shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+          E
+        </div>
+        <span class="font-display font-bold text-lg tracking-tight">Elena Vance</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="#work" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Work</a>
+        <a href="#process" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Process</a>
+        <a href="#about" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Capabilities</a>
+        <a href="#contact" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Contact</a>
+      </nav>
+
+      <!-- Actions: Theme Toggle & CTA -->
+      <div class="flex items-center gap-3">
+        <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.12] transition-colors">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm">
+          Let's Talk
+        </a>
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" aria-label="Open Menu" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-white/[0.07] bg-white dark:bg-[#09090b] px-6 py-4 space-y-3">
+      <a href="#work" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Work</a>
+      <a href="#process" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Process</a>
+      <a href="#about" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Capabilities</a>
+      <a href="#contact" class="block py-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 font-semibold">Contact</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-grid-pattern pt-16 pb-24 sm:pt-24 sm:pb-32 border-b border-slate-200/70 dark:border-white/[0.06]">
+    <!-- Ambient Gradient Blobs -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[340px] bg-gradient-to-r from-indigo-500/20 via-violet-500/20 to-fuchsia-500/20 blur-3xl rounded-full"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 text-center">
+      <!-- Availability Status Badge -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.1] shadow-sm mb-8">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Available for Q1/Q2 product sprints & advisory</span>
+      </div>
+
+      <!-- Main Value Proposition Headline -->
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-slate-900 dark:text-white max-w-4xl mx-auto leading-[1.08]">
+        Designing intuitive digital products where <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500">clarity meets craft.</span>
+      </h1>
+
+      <p class="mt-6 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        Staff Product Designer with 8+ years turning complex SaaS workflows, fintech platforms, and scalable design systems into effortless user experiences.
+      </p>
+
+      <!-- Primary & Secondary CTAs -->
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#work" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5">
+          Explore Selected Work
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+        <button onclick="copyEmail()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-white dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.1] text-slate-900 dark:text-white border border-slate-200 dark:border-white/[0.1] font-semibold text-sm sm:text-base transition-all">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          elena@vance.design
+        </button>
+      </div>
+
+      <!-- Trust / Impact Metrics Bar -->
+      <div class="mt-16 pt-10 border-t border-slate-200/70 dark:border-white/[0.07] grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+        <div>
+          <div class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">40+</div>
+          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Products Shipped</div>
+        </div>
+        <div>
+          <div class="font-display font-bold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400">+38%</div>
+          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Avg. Activation Lift</div>
+        </div>
+        <div>
+          <div class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">3</div>
+          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Enterprise Design Systems</div>
+        </div>
+        <div>
+          <div class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">8+ Yrs</div>
+          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">End-to-End UX Leadership</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Case Studies Section -->
+  <section id="work" class="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Selected Case Studies</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 text-slate-900 dark:text-white">Crafted for measurable impact</h2>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="filter-tabs" class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08]">
+        <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-indigo-600 text-slate-900 dark:text-white shadow-sm transition-all">All Work</button>
+        <button data-filter="web" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">Web App</button>
+        <button data-filter="mobile" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">Mobile App</button>
+        <button data-filter="system" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">Design Systems</button>
+      </div>
+    </div>
+
+    <!-- Case Studies Grid -->
+    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Cards injected dynamically via JS for clean data binding with modal -->
+    </div>
+  </section>
+
+  <!-- Design Philosophy & Process Section -->
+  <section id="process" class="py-20 sm:py-28 bg-slate-100/70 dark:bg-white/[0.02] border-y border-slate-200/70 dark:border-white/[0.06]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl">
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Methodology</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 text-slate-900 dark:text-white">How I turn ambiguity into shipped clarity</h2>
+        <p class="mt-3 text-slate-600 dark:text-slate-400">A pragmatic, user-validated framework designed to de-risk product bets early and accelerate engineering handoff.</p>
+      </div>
+
+      <!-- Interactive Step Selector -->
+      <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Step Buttons -->
+        <div class="lg:col-span-5 space-y-3" id="process-steps">
+          <button data-step="0" class="process-tab w-full text-left p-5 rounded-2xl border border-indigo-500/40 bg-white dark:bg-white/[0.06] shadow-md transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">01 / Discover</span>
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            </div>
+            <h3 class="font-display font-bold text-lg mt-1 text-slate-900 dark:text-white">Research & Opportunity Framing</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Stakeholder alignment, user interviews, and funnel diagnostics.</p>
+          </button>
+
+          <button data-step="1" class="process-tab w-full text-left p-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-transparent hover:bg-white dark:hover:bg-white/[0.04] transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">02 / Define</span>
+            </div>
+            <h3 class="font-display font-bold text-lg mt-1 text-slate-900 dark:text-white">Information Architecture & Flows</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Journey mapping, edge-case modeling, and rapid wireframing.</p>
+          </button>
+
+          <button data-step="2" class="process-tab w-full text-left p-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-transparent hover:bg-white dark:hover:bg-white/[0.04] transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">03 / Design</span>
+            </div>
+            <h3 class="font-display font-bold text-lg mt-1 text-slate-900 dark:text-white">Visual Craft & Interactive Prototyping</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">High-craft UI, micro-interactions, and moderated usability testing.</p>
+          </button>
+
+          <button data-step="3" class="process-tab w-full text-left p-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-transparent hover:bg-white dark:hover:bg-white/[0.04] transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">04 / Deliver</span>
+            </div>
+            <h3 class="font-display font-bold text-lg mt-1 text-slate-900 dark:text-white">Design Tokens & Frontend QA</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Component specs, accessibility audits, and pair-programming with devs.</p>
+          </button>
+        </div>
+
+        <!-- Active Step Detail Card -->
+        <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/[0.08] shadow-xl">
+          <div id="process-detail-content">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toolkit & Capabilities Section -->
+  <section id="about" class="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Capabilities & Stack</span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 text-slate-900 dark:text-white">Full-spectrum product craft</h2>
+      <p class="mt-3 text-slate-600 dark:text-slate-400">Bridging user empathy, visual precision, and frontend technical fluency.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Capability 1 -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] hover:border-indigo-500/40 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Product Strategy & UX</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">0-to-1 MVP scoping, user journey architecture, information hierarchy, and conversion rate optimization.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">User Flows</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">IA</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Wireframing</span>
+        </div>
+      </div>
+
+      <!-- Capability 2 -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] hover:border-indigo-500/40 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Design Systems</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Multi-brand Figma token architectures, WCAG AA/AAA accessibility compliance, and documented component libraries.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Figma Variables</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Storybook</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">WCAG 2.2</span>
+        </div>
+      </div>
+
+      <!-- Capability 3 -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] hover:border-indigo-500/40 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Interactive Prototyping</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">High-fidelity stateful prototypes, tactile micro-interactions, and motion choreography that feel like production code.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Figma Smart Animate</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">ProtoPie</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Rive</span>
+        </div>
+      </div>
+
+      <!-- Capability 4 -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] hover:border-indigo-500/40 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">User Research & Testing</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Moderated usability sessions, contextual inquiry, card sorting, and continuous post-launch telemetry analysis.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Maze</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Dovetail</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Mixpanel</span>
+        </div>
+      </div>
+
+      <!-- Capability 5 -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] hover:border-indigo-500/40 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Frontend Handoff & Code</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Fluent in semantic HTML, Tailwind CSS, and React component structures—ensuring zero translation loss in production.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">React</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Tailwind CSS</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Dev Mode</span>
+        </div>
+      </div>
+
+      <!-- Capability 6 -->
+      <div class="p-6 rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] hover:border-indigo-500/40 transition-colors">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Visual & Brand Craft</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Editorial typography systems, custom iconography, dark-mode-first color science, and cohesive product storytelling.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Typography</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Icon Design</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">Color Tokens</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Contact Section -->
+  <section id="contact" class="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="relative rounded-[2rem] overflow-hidden bg-slate-900 dark:bg-[#111115] border border-slate-800 dark:border-white/[0.08] p-8 sm:p-14 text-white shadow-2xl">
+      <!-- Decorative Gradient Glow -->
+      <div class="pointer-events-none absolute -right-24 -bottom-24 w-96 h-96 rounded-full bg-indigo-600/25 blur-3xl"></div>
+
+      <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Column -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/20 text-indigo-300 text-xs font-semibold">
+            Start a Conversation
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-5xl leading-tight">
+            Have a product challenge worth solving?
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
+            Whether you're launching a new 0-to-1 product, scaling a design system, or untangling complex user workflows—let's build something remarkable together.
+          </p>
+
+          <!-- Direct Email Copy Box -->
+          <div class="pt-2">
+            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2.5">Direct Email</p>
+            <div class="inline-flex items-center gap-3 p-2 pl-4 rounded-2xl bg-white/[0.05] border border-white/[0.1]">
+              <span class="font-mono text-sm sm:text-base text-slate-200">elena@vance.design</span>
+              <button onclick="copyEmail()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Quick Inquiry Form -->
+        <div class="lg:col-span-6">
+          <form id="contact-form" class="p-6 sm:p-8 rounded-3xl bg-white/[0.04] border border-white/[0.08] space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Your Name</label>
+                <input type="text" required placeholder="Alex Rivera" class="w-full px-4 py-3 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 transition-colors" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Work Email</label>
+                <input type="email" required placeholder="alex@company.com" class="w-full px-4 py-3 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 transition-colors" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Project Scope</label>
+              <select class="w-full px-4 py-3 rounded-xl bg-[#1a1a22] border border-white/[0.1] text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors">
+                <option>0-to-1 Product Design (Web / Mobile)</option>
+                <option>Design System Architecture</option>
+                <option>UX Audit & Conversion Redesign</option>
+                <option>Fractional Design Leadership</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Project Brief</label>
+              <textarea rows="3" required placeholder="Tell me a bit about your timeline, goals, and product..." class="w-full px-4 py-3 rounded-xl bg-white/[0.06] border border-white/[0.1] text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 transition-colors"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition-all">
+              Send Project Inquiry
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-slate-200/70 dark:border-white/[0.06] py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-900 dark:text-white">Elena Vance</span>
+        <span>&copy; 2026. Crafted with precision.</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#work" class="hover:text-indigo-500 transition-colors">Dribbble</a>
+        <a href="#work" class="hover:text-indigo-500 transition-colors">LinkedIn</a>
+        <a href="#work" class="hover:text-indigo-500 transition-colors">X / Twitter</a>
+        <a href="#work" class="hover:text-indigo-500 transition-colors">Read.cv</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Case Study Detail Modal -->
+  <div id="case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-md">
+    <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-white/[0.1] shadow-2xl p-6 sm:p-10 text-slate-900 dark:text-slate-100">
+      <!-- Close Button -->
+      <button id="close-modal" aria-label="Close Case Study" class="sticky top-0 float-right p-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.15] text-slate-700 dark:text-slate-200 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div id="modal-body" class="clear-both pt-2">
+        <!-- Populated dynamically when a case study card is clicked -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Logic -->
+  <script>
+    // 1. Case Studies Data (with rich bespoke CSS/SVG UI mockups—zero external broken images)
+    const projects = [
+      {
+        id: 'novapay',
+        title: 'NovaPay Treasury OS',
+        category: 'web',
+        categoryLabel: 'Web App • Fintech',
+        metric: '+42% Task Completion',
+        summary: 'Reimagining multi-currency cash flow forecasting and automated approvals for modern CFOs.',
+        role: 'Lead Product Designer',
+        timeline: '14 Weeks • 2025',
+        problem: 'Finance teams were spending 11+ hours weekly reconciling cross-border liquidity across disconnected spreadsheets and legacy banking portals, causing frequent approval bottlenecks.',
+        process: 'Conducted 18 contextual inquiry sessions with mid-market controllers, mapped a 24-step approval journey down to 4 unified states, and validated interactive prototypes across 3 usability rounds.',
+        solution: 'Designed a unified command-center dashboard with real-time FX exposure visualizations, bulk one-click batch approvals, and keyboard-first audit trails.',
+        outcomes: [
+          { value: '+42%', label: 'Faster invoice batch approval' },
+          { value: '-64%', label: 'Support tickets on FX transfers' },
+          { value: '4.9/5', label: 'Enterprise CSAT score' }
+        ],
+        mockupHTML: `
+          <div class="w-full h-56 rounded-2xl bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950 p-4 flex flex-col justify-between border border-white/10 overflow-hidden relative group-hover:scale-[1.02] transition-transform duration-500">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              </div>
+              <span class="text-[10px] font-mono text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-md">LIVE TREASURY</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 my-2">
+              <div class="col-span-2 bg-white/[0.06] rounded-xl p-3 border border-white/10">
+                <div class="text-[10px] text-slate-400">Total Liquidity (USD)</div>
+                <div class="text-lg font-bold text-white mt-0.5">$4,829,400.00</div>
+                <div class="mt-2 flex items-end gap-1.5 h-12">
+                  <div class="w-full bg-indigo-500/40 rounded-t h-6"></div>
+                  <div class="w-full bg-indigo-500/60 rounded-t h-8"></div>
+                  <div class="w-full bg-indigo-500/50 rounded-t h-7"></div>
+                  <div class="w-full bg-indigo-400 rounded-t h-11"></div>
+                  <div class="w-full bg-violet-400 rounded-t h-12"></div>
+                </div>
+              </div>
+              <div class="bg-white/[0.06] rounded-xl p-3 border border-white/10 flex flex-col justify-between">
+                <div class="text-[10px] text-slate-400">Pending</div>
+                <div class="text-base font-bold text-emerald-400">12 Bills</div>
+                <div class="px-2 py-1 rounded bg-indigo-600 text-[10px] text-center text-white font-semibold">Approve All</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'pulsehealth',
+        title: 'PulseBiometrics Mobile',
+        category: 'mobile',
+        categoryLabel: 'Mobile App • HealthTech',
+        metric: '4.9★ App Store Rating',
+        summary: 'Adaptive recovery coaching and circadian readiness tracking designed for effortless daily check-ins.',
+        role: 'Senior UI/UX Designer',
+        timeline: '12 Weeks • 2025',
+        problem: 'Wearable health apps overwhelmed everyday users with raw clinical graphs without translating biometric anomalies into actionable daily habits.',
+        process: 'Ran diary studies with 30 wearable users over 3 weeks, stripped away secondary telemetry noise, and crafted a glanceable ring-based readiness score.',
+        solution: 'Created a dark-mode-first iOS & Android companion featuring dynamic morning readiness rings, haptic breathwork timers, and conversational AI habit nudges.',
+        outcomes: [
+          { value: '78%', label: '30-Day daily active retention' },
+          { value: '4.9★', label: 'Rating across 14k+ reviews' },
+          { value: '+31%', label: 'Subscription trial conversion' }
+        ],
+        mockupHTML: `
+          <div class="w-full h-56 rounded-2xl bg-gradient-to-br from-slate-900 via-emerald-950/70 to-slate-900 p-4 flex items-center justify-center gap-4 border border-white/10 overflow-hidden group-hover:scale-[1.02] transition-transform duration-500">
+            <div class="w-36 h-48 rounded-2xl bg-[#0c0d10] border border-white/15 p-3 flex flex-col justify-between shadow-xl">
+              <div class="flex justify-between items-center">
+                <span class="text-[9px] text-slate-400 font-semibold">TODAY</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <div class="mx-auto w-20 h-20 rounded-full border-4 border-emerald-500/30 border-t-emerald-400 border-r-emerald-400 flex flex-col items-center justify-center">
+                <span class="text-lg font-extrabold text-white">92</span>
+                <span class="text-[8px] text-emerald-400 uppercase tracking-wider">Optimal</span>
+              </div>
+              <div class="space-y-1">
+                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full w-4/5 bg-emerald-400"></div></div>
+                <div class="text-[9px] text-slate-400 text-center">HRV 68ms • +12%</div>
+              </div>
+            </div>
+            <div class="hidden sm:flex flex-col gap-2.5 w-40">
+              <div class="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+                <div class="text-[10px] text-emerald-400 font-semibold">Sleep Architecture</div>
+                <div class="text-xs text-white font-bold mt-0.5">7h 48m Deep + REM</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/[0.06] border border-white/10">
+                <div class="text-[10px] text-indigo-400 font-semibold">Strain Target</div>
+                <div class="text-xs text-white font-bold mt-0.5">14.2 Optimal Load</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'prismds',
+        title: 'Prism Multi-Brand System',
+        category: 'system',
+        categoryLabel: 'Design Systems • Enterprise',
+        metric: '3.2x Faster UI Delivery',
+        summary: 'Tokenized Figma & React component architecture unifying 6 B2B SaaS products under one accessible roof.',
+        role: 'Design Systems Architect',
+        timeline: '6 Months • 2024',
+        problem: 'Six acquired SaaS products had diverging UI patterns, inconsistent contrast ratios, and duplicated frontend components that slowed feature releases.',
+        process: 'Audited 400+ UI screens, established semantic color/spacing tokens in Figma Variables, and co-authored automated Figma-to-GitHub token pipelines.',
+        solution: 'Delivered 64 accessible, themeable components with full keyboard navigation, interactive Storybook docs, and automated dark/light mode parity.',
+        outcomes: [
+          { value: '3.2x', label: 'Faster frontend feature shipping' },
+          { value: '100%', label: 'WCAG 2.2 AA contrast compliance' },
+          { value: '64', label: 'Production React + Figma primitives' }
+        ],
+        mockupHTML: `
+          <div class="w-full h-56 rounded-2xl bg-gradient-to-br from-violet-950 via-indigo-950 to-slate-900 p-4 flex flex-col justify-between border border-white/10 overflow-hidden group-hover:scale-[1.02] transition-transform duration-500">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono text-violet-300 bg-violet-500/20 px-2.5 py-0.5 rounded-md">PRISM TOKENS v3.4</span>
+              <div class="flex gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-indigo-500 border border-white/30"></span>
+                <span class="w-4 h-4 rounded-full bg-violet-500 border border-white/30"></span>
+                <span class="w-4 h-4 rounded-full bg-emerald-500 border border-white/30"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 my-auto">
+              <div class="p-3 rounded-xl bg-white/[0.06] border border-white/10 space-y-2">
+                <div class="text-[10px] text-slate-400 font-mono">--radius-xl: 16px</div>
+                <div class="flex gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-[10px] text-white font-semibold">Primary</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[10px] text-slate-200">Ghost</span>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/[0.06] border border-white/10 space-y-2">
+                <div class="text-[10px] text-slate-400 font-mono">Accessibility Audit</div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">AAA 14.2:1</span>
+                  <span class="text-[10px] text-slate-300">Passed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'synthflow',
+        title: 'SynthFlow AI Canvas',
+        category: 'web',
+        categoryLabel: 'Web App • AI Workflow',
+        metric: '+54% Team Collaboration',
+        summary: 'Node-based visual prompt orchestration and multiplayer evaluation workspace for AI product teams.',
+        role: 'Principal Product Designer',
+        timeline: '10 Weeks • 2024',
+        problem: 'Prompt engineers and PMs struggled to compare LLM outputs across branches, losing track of latency, cost, and version history in linear chat interfaces.',
+        process: 'Built interactive spatial canvas prototypes, tested branching mental models with 15 AI teams, and refined progressive disclosure on complex node cards.',
+        solution: 'Designed an infinite spatial node graph with side-by-side diff evaluation, real-time token cost badges, and multiplayer cursor presence.',
+        outcomes: [
+          { value: '+54%', label: 'Weekly active team workspaces' },
+          { value: '-48%', label: 'Prompt iteration cycle time' },
+          { value: '22k+', label: 'Workflows published in Q1' }
+        ],
+        mockupHTML: `
+          <div class="w-full h-56 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-950 p-4 flex flex-col justify-between border border-white/10 overflow-hidden relative group-hover:scale-[1.02] transition-transform duration-500">
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>Canvas / Eval-Pipeline-v2</span>
+              <span class="text-indigo-400 font-semibold">3 Collaborators Live</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 my-auto">
+              <div class="w-1/2 p-3 rounded-xl bg-white/[0.07] border border-indigo-400/40 shadow-lg">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-[10px] font-bold text-indigo-300">System Prompt</span>
+                  <span class="text-[9px] text-slate-400">412 tok</span>
+                </div>
+                <div class="h-2 w-4/5 bg-white/20 rounded mb-1.5"></div>
+                <div class="h-2 w-3/5 bg-white/10 rounded"></div>
+              </div>
+              <div class="w-6 h-0.5 bg-indigo-500"></div>
+              <div class="w-1/2 p-3 rounded-xl bg-white/[0.07] border border-emerald-400/40 shadow-lg">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-[10px] font-bold text-emerald-300">Eval Score</span>
+                  <span class="text-[9px] text-emerald-400">98.4%</span>
+                </div>
+                <div class="h-2 w-full bg-emerald-400/30 rounded mb-1.5"></div>
+                <div class="h-2 w-2/3 bg-white/15 rounded"></div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // 2. Render Case Studies Grid
+    const projectsGrid = document.getElementById('projects-grid');
+    function renderProjects(filter = 'all') {
+      const filtered = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+      projectsGrid.innerHTML = filtered.map(project => `
+        <article onclick="openCaseModal('${project.id}')" class="group cursor-pointer rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 hover:border-indigo-500/50 dark:hover:border-indigo-500/50 shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between">
+          <div>
+            ${project.mockupHTML}
+            <div class="mt-6 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${project.categoryLabel}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                ${project.metric}
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl mt-2.5 text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              ${project.title}
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              ${project.summary}
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white">
+            <span>Read Full Case Study</span>
+            <span class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/[0.06] group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderProjects();
+
+    // 3. Filter Tabs Logic
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('active', 'bg-white', 'dark:bg-indigo-600', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          b.classList.add('text-slate-600', 'dark:text-slate-400');
+        });
+        btn.classList.add('active', 'bg-white', 'dark:bg-indigo-600', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    // 4. Case Study Modal Logic
+    const modal = document.getElementById('case-modal');
+    const modalBody = document.getElementById('modal-body');
+
+    function openCaseModal(id) {
+      const p = projects.find(item => item.id === id);
+      if (!p) return;
+      modalBody.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${p.categoryLabel}</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-1">${p.title}</h2>
+            <div class="mt-3 flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <span><strong class="text-slate-800 dark:text-slate-200">Role:</strong> ${p.role}</span>
+              <span>•</span>
+              <span><strong class="text-slate-800 dark:text-slate-200">Timeline:</strong> ${p.timeline}</span>
+            </div>
+          </div>
+
+          ${p.mockupHTML}
+
+          <!-- Key Metrics -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            ${p.outcomes.map(o => `
+              <div class="p-4 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07]">
+                <div class="font-display font-extrabold text-xl sm:text-2xl text-indigo-600 dark:text-indigo-400">${o.value}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">${o.label}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Problem / Process / Solution -->
+          <div class="space-y-5 pt-2">
+            <div>
+              <h4 class="font-display font-bold text-base uppercase tracking-wider text-slate-400">01. The Problem</h4>
+              <p class="mt-1.5 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${p.problem}</p>
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-base uppercase tracking-wider text-slate-400">02. Discovery & Process</h4>
+              <p class="mt-1.5 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${p.process}</p>
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-base uppercase tracking-wider text-slate-400">03. The Solution</h4>
+              <p class="mt-1.5 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${p.solution}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCaseModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('close-modal').addEventListener('click', closeCaseModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeCaseModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCaseModal(); });
+
+    // 5. Interactive Design Process Tabs
+    const processData = [
+      {
+        step: 'Phase 01 • Discover',
+        title: 'Deep user empathy & business alignment',
+        desc: 'Before drawing a single frame, I partner with PMs and engineers to define measurable success metrics, audit analytics drop-offs, and interview real users to uncover unspoken friction.',
+        deliverables: ['User Interview Synthesis', 'Competitive Tear-down', 'Jobs-to-be-Done Matrix', 'KPI Alignment Brief'],
+        quote: '"Fall in love with the problem first—solutions become obvious once the bottleneck is crystal clear."'
+      },
+      {
+        step: 'Phase 02 • Define',
+        title: 'Structuring complex logic into calm flows',
+        desc: 'I map out end-to-end user journeys, edge states, and permissions architectures so every screen has a clear singular purpose without cognitive overload.',
+        deliverables: ['End-to-End User Flows', 'Information Architecture', 'Low-Fi Wireframes', 'Edge-Case State Matrix'],
+        quote: '"Good architecture eliminates 80% of UI clutter before visual styling even begins."'
+      },
+      {
+        step: 'Phase 03 • Design',
+        title: 'Tactile craft, motion & rapid validation',
+        desc: 'Translating wireframes into high-craft interfaces with purposeful typography, accessible contrast, and realistic interactive prototypes tested directly with target users.',
+        deliverables: ['High-Fidelity UI Screens', 'Interactive Figma Prototypes', 'Usability Test Report', 'Micro-interaction Specs'],
+        quote: '"Details aren’t decoration—tactile feedback and visual hierarchy build immediate user trust."'
+      },
+      {
+        step: 'Phase 04 • Deliver',
+        title: 'Seamless engineering handoff & design tokens',
+        desc: 'I document responsive breakpoints, design tokens, and component states in Figma Dev Mode, pairing closely with engineers through QA to ensure pixel-accurate execution.',
+        deliverables: ['Tokenized Component Specs', 'WCAG Accessibility Audit', 'Figma Dev Mode Handoff', 'Production UI QA'],
+        quote: '"A design isn’t finished in Figma—it’s finished when it’s live in users’ hands."'
+      }
+    ];
+
+    const processDetailContainer = document.getElementById('process-detail-content');
+    function renderProcessDetail(index) {
+      const item = processData[index];
+      processDetailContainer.innerHTML = `
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${item.step}</span>
+        <h3 class="font-display font-bold text-2xl sm:text-3xl mt-4 text-slate-900 dark:text-white">${item.title}</h3>
+        <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base">${item.desc}</p>
+        <div class="mt-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Key Deliverables</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${item.deliverables.map(d => `
+              <div class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06] text-xs sm:text-sm font-medium">
+                <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>${d}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <blockquote class="mt-6 p-4 rounded-2xl bg-indigo-500/[0.06] border-l-4 border-indigo-500 text-xs sm:text-sm italic text-slate-700 dark:text-slate-300">
+          ${item.quote}
+        </blockquote>
+      `;
+    }
+    renderProcessDetail(0);
+
+    document.querySelectorAll('.process-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.process-tab').forEach(t => {
+          t.classList.remove('border-indigo-500/40', 'bg-white', 'dark:bg-white/[0.06]', 'shadow-md');
+          t.classList.add('border-slate-200/80', 'dark:border-white/[0.06]', 'bg-white/50', 'dark:bg-transparent');
+          t.querySelector('span').classList.remove('text-indigo-600', 'dark:text-indigo-400');
+          t.querySelector('span').classList.add('text-slate-400');
+        });
+        tab.classList.add('border-indigo-500/40', 'bg-white', 'dark:bg-white/[0.06]', 'shadow-md');
+        tab.classList.remove('border-slate-200/80', 'dark:border-white/[0.06]', 'bg-white/50', 'dark:bg-transparent');
+        tab.querySelector('span').classList.add('text-indigo-600', 'dark:text-indigo-400');
+        tab.querySelector('span').classList.remove('text-slate-400');
+        renderProcessDetail(Number(tab.dataset.step));
+      });
+    });
+
+    // 6. Dark / Light Theme Toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 7. Cursor Spotlight Effect
+    const spotlight = document.getElementById('cursor-spotlight');
+    window.addEventListener('mousemove', (e) => {
+      spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(99, 102, 241, 0.09), transparent 80%)`;
+    });
+
+    // 8. Toast & Clipboard Helper (using execCommand fallback for iframe compatibility)
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyEmail() {
+      const email = 'elena@vance.design';
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Copied elena@vance.design to clipboard!');
+    }
+
+    // 9. Contact Form Instant Feedback
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Inquiry sent! Elena will reply within 24 hours.');
+    });
+  </script>
+</body>
+</html>
